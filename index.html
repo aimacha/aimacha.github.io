@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opening Ai Macha on YouTube...</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #0f0f0f; color: #fff; text-align: center; padding: 20px; }
+    a.btn { background: #ff0000; color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 600; font-size: 16px; margin-top: 16px; }
+    p { color: #aaa; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>Opening YouTube...</h2>
+  <p>Tap below if the app doesn't open automatically.</p>
+  <a id="fallback" class="btn" href="https://www.youtube.com/@aimachaofficial">Open in YouTube</a>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const rawUrl = params.get("u");
+    let videoId = params.get("v");
+    let shortId = params.get("s");
+    let path = "@aimachaofficial";
+
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl.startsWith("http") ? rawUrl : "https://" + rawUrl);
+        if (parsed.hostname.includes("youtu.be")) {
+          videoId = parsed.pathname.slice(1).split("/")[0];
+        } else if (parsed.pathname.startsWith("/shorts/")) {
+          shortId = parsed.pathname.split("/")[2];
+        } else if (parsed.searchParams.get("v")) {
+          videoId = parsed.searchParams.get("v");
+        } else if (parsed.pathname && parsed.pathname !== "/") {
+          path = parsed.pathname.slice(1);
+        }
+      } catch (e) {}
+    }
+
+    if (videoId) path = "watch?v=" + encodeURIComponent(videoId);
+    else if (shortId) path = "shorts/" + encodeURIComponent(shortId);
+
+    const webUrl = "https://www.youtube.com/" + path;
+    const androidIntent = "intent://www.youtube.com/" + path + "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" + encodeURIComponent(webUrl) + ";end";
+    const iosScheme = videoId
+      ? "vnd.youtube://" + encodeURIComponent(videoId)
+      : (shortId ? "vnd.youtube://" + encodeURIComponent(shortId) : "youtube://www.youtube.com/" + path);
+
+    document.getElementById("fallback").href = webUrl;
+
+    const ua = navigator.userAgent || "";
+    if (/android/i.test(ua)) {
+      window.location.replace(androidIntent);
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      window.location.href = iosScheme;
+      setTimeout(() => { window.location.replace(webUrl); }, 1500);
+    } else {
+      window.location.replace(webUrl);
+    }
+  </script>
+</body>
+</html>
